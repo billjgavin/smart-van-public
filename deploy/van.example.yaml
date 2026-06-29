@@ -1,0 +1,32 @@
+# Copy to van.yaml on the Orin and fill in real values. van.yaml is gitignored.
+
+devices:
+  - name: spots
+    driver: shelly        # switch from "fake" once the Shelly is installed
+    host: 192.168.1.50
+    channel: 0
+
+mqtt:
+  host: localhost
+
+victron:
+  keys:                   # advertisement keys from VictronConnect (Instant Readout on)
+    "aa:bb:cc:dd:ee:01": "0123456789abcdef0123456789abcdef"  # SmartShunt
+    "aa:bb:cc:dd:ee:02": "0123456789abcdef0123456789abcdef"  # SmartSolar
+    "aa:bb:cc:dd:ee:03": "0123456789abcdef0123456789abcdef"  # Orion XS
+
+rut955:                   # GPS + network read via `gpsctl`/`gsmctl` over SSH (RutOS 6.06 has no JSON API)
+  host: 192.168.1.1
+  ssh_user: root          # auth is key-based; configure it in the Orin's ~/.ssh/config
+  # Network tile (optional). Without these the tile shows status only, no usage gauge.
+  allowance_gb: 100       # plan data allowance, in decimal GB (1 GB = 1e9 bytes)
+  cycle_start_day: 24     # billing-cycle start day-of-month (Talkmobile ~24th)
+  # data_iface: wwan0     # mobile interface for gsmctl byte counters (default wwan0)
+  # poll_interval_s: 60   # router poll cadence over the LAN (default 60s)
+
+camera_url: "http://van-orin:1984/stream.html?src=van"
+
+# Where the history SQLite DB and per-surface layout JSON live. Optional;
+# defaults to ~/.local/share/vanweb. On the Orin this sits on the 1TB NVMe, so
+# history survives reboots (what makes the 7-day energy view meaningful).
+# data_dir: /home/bill/van-data

@@ -1,0 +1,12 @@
+[Unit]
+Description=go2rtc camera streaming
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/go2rtc -config /home/bill/smart-van/deploy/go2rtc.yaml
+Restart=on-failure
+RestartSec=5
+User=bill
+
+[Install]
+WantedBy=multi-user.target

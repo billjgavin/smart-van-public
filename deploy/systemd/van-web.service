@@ -1,0 +1,13 @@
+[Unit]
+Description=Smart van web app
+After=network.target mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+ExecStart=/home/bill/smart-van/.venv/bin/python -m vanweb /home/bill/smart-van/deploy/van.yaml
+Restart=on-failure
+RestartSec=5
+User=bill
+
+[Install]
+WantedBy=multi-user.target

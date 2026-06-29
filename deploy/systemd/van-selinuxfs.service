@@ -1,0 +1,19 @@
+# Unmount the Jetson kernel's non-functional stub selinuxfs at boot, before the
+# display manager starts. Snap-confined apps (the kiosk's chromium) crash on it.
+# This replaces the per-launch `sudo umount` that kiosk.sh used to do, so the
+# kiosk can autostart unattended. SELinux itself stays disabled (ADR-016);
+# never install policycoreutils on this image.
+[Unit]
+Description=Unmount stub selinuxfs (Jetson snap-confinement workaround)
+DefaultDependencies=no
+After=local-fs.target
+Before=gdm.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Succeed whether or not it was mounted; the kiosk just needs it gone.
+ExecStart=/bin/sh -c 'umount /sys/fs/selinux 2>/dev/null || true'
+
+[Install]
+WantedBy=multi-user.target

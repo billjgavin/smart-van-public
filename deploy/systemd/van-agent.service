@@ -1,0 +1,13 @@
+[Unit]
+Description=Smart van voice agent
+After=network.target sound.target ollama.service
+Wants=ollama.service
+
+[Service]
+ExecStart=/home/bill/smart-van/.venv/bin/python -m vanagent.voice /home/bill/smart-van/deploy/van.yaml
+Restart=on-failure
+RestartSec=10
+User=bill
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# go2rtc config — Logitech webcam over V4L2, H.264 to keep CPU low.
+# Verify the device path on the Orin: v4l2-ctl --list-devices
+streams:
+  van: ffmpeg:device?video=/dev/video0&video_size=1280x720&framerate=15#video=h264
+
+# go2rtc 1.9.x rejects Ubuntu 22.04's apt ffmpeg (4.4.2) as too old for ALL
+# ffmpeg: sources — including the V4L2 capture above — so the producer never
+# starts. Point it at a modern static build instead; the system ffmpeg is left
+# untouched. Install: johnvansickle static arm64 -> /usr/local/bin/ffmpeg-go2rtc
+ffmpeg:
+  bin: /usr/local/bin/ffmpeg-go2rtc
+
+api:
+  listen: ":1984"
+
+webrtc:
+  listen: ":8555"
+# The web app reverse-proxies the camera (ADR-028) so it works remotely through
+# the HTTP-only Cloudflare tunnel without addressing the Orin. vanweb consumes:
+#   GET /api/frame.jpeg?src=van    -> proxied to /api/camera/snapshot (still JPEG)
+#   GET /api/stream.mjpeg?src=van  -> proxied to /api/camera/stream   (live MJPEG)
+# WebRTC (:8555) stays a tailnet/LAN-only nicety; it cannot cross the tunnel.

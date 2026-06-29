@@ -1,0 +1,25 @@
+[project]
+name = "vanagent"
+version = "0.1.0"
+description = "Local voice agent for the smart van: Qwen tool-calling over Ollama, fully on-device"
+requires-python = ">=3.10"
+dependencies = [
+    "ollama",
+    "vancore",
+    "astral",  # offline sun-times (sunrise/sunset/golden hour); pure-Python, no network (KTD7)
+]
+
+[project.optional-dependencies]
+voice = [
+    "openwakeword",
+    "faster-whisper",
+    "piper-tts",
+    "sounddevice",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

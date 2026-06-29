@@ -1,0 +1,13 @@
+[Unit]
+Description=Smart van Victron BLE telemetry
+After=network.target mosquitto.service bluetooth.target
+Wants=mosquitto.service
+
+[Service]
+ExecStart=/home/bill/smart-van/.venv/bin/python -m vancore.victron /home/bill/smart-van/deploy/van.yaml
+Restart=on-failure
+RestartSec=5
+User=bill
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+.claude/worktrees/
+.claude/settings.local.json
+deploy/van.yaml
+.tools/
+# Cloudflare Tunnel: the live config carries a real tunnel UUID and the
+# credentials file is a secret. Only the *.example.yml template is committed.
+deploy/cloudflared/config.yml
+deploy/cloudflared/*.json
+# Real Victron golden dumps contain live advertisement keys — captured on the
+# Orin, kept on-device only. The golden test runs there; stays skipped on CI.
+core/tests/fixtures/victron/*.json

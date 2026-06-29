@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare Tunnel (van.billgavin.com -> vanweb)
+After=network-online.target van-web.service
+Wants=network-online.target
+
+[Service]
+# Locally-managed tunnel: the tunnel + credentials are referenced by config.yml.
+ExecStart=/usr/local/bin/cloudflared tunnel --config /home/bill/smart-van/deploy/cloudflared/config.yml run
+Restart=on-failure
+RestartSec=5
+User=bill
+
+[Install]
+WantedBy=multi-user.target

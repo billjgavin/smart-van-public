@@ -1,0 +1,500 @@
+/* ============================================================================
+   Paper-Pixels design system  —  billgavin.com
+   Source of truth. Vendored into smart-van via scripts/sync-design-system.sh.
+
+   Aesthetic: v3x3d "Paper Pixels" — cardboard/paper texture, soft muted earth
+   tones with pastel accents, blocky-but-warm components, pixel display font.
+   Colourful, simple, fun. No heavy or flashy animation (R15).
+   ========================================================================== */
+
+/* ---- Pixel display font (self-hosted, no runtime dependency) ------------- */
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Design tokens ------------------------------------------------------- */
+:root {
+  /* Paper / cardboard surfaces */
+  --paper:     #f3e9d2;  /* page background, warm cream */
+  --paper-2:   #eaddc0;  /* slightly deeper panel */
+  --card:      #fbf4e2;  /* raised card face */
+  --cardboard: #d8c19a;  /* kraft / tab accents */
+
+  /* Ink */
+  --ink:       #43362a;  /* primary text, dark warm brown */
+  --ink-soft:  #6f5d49;  /* secondary text */
+  --line:      #b59b76;  /* hairline / border brown */
+  --shadow:    #2e251c;  /* hard drop shadow */
+
+  /* Pastel earth accents (colourful but muted) */
+  --terracotta: #cd7b54;
+  --sage:       #8a9b62;
+  --sky:        #7e9cb0;
+  --mustard:    #e2b04a;
+  --rose:       #cf8a8a;
+  --plum:       #9a7aa0;
+
+  /* Semantic */
+  --accent:    var(--terracotta);
+  --good:      var(--sage);
+  --info:      var(--sky);
+  --warn:      var(--mustard);
+
+  /* Type */
+  --font-display: "Silkscreen", "Courier New", ui-monospace, monospace;
+  --font-body: ui-rounded, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+
+  /* Geometry — blocky, no rounding */
+  --border-w: 3px;
+  --radius: 0px;
+  --shadow-hard: 4px 4px 0 var(--shadow);
+  --shadow-soft: 2px 2px 0 var(--shadow);
+
+  /* Spacing scale (8px pixel grid) */
+  --s1: 8px;  --s2: 16px;  --s3: 24px;  --s4: 32px;  --s5: 48px;  --s6: 64px;
+
+  --maxw: 960px;
+}
+
+/* ---- Paper texture (procedural, inline SVG — no binary asset) ------------ */
+/* feTurbulence fibres tinted onto the warm paper colour. Subtle. */
+:root {
+  --paper-texture:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.18  0 0 0 0 0.13  0 0 0 0 0.08  0 0 0 0.05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+/* ---- Reset & base -------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+}
+
+img { max-width: 100%; display: block; image-rendering: pixelated; }
+a { color: var(--terracotta); text-decoration: none; }
+a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+h1, h2, h3, h4, .display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+  /* Crisp pixel edges */
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+h1 { font-size: clamp(28px, 5vw, 46px); margin: 0 0 var(--s3); }
+h2 { font-size: clamp(22px, 3.5vw, 30px); margin: 0 0 var(--s2); }
+h3 { font-size: 18px; margin: 0 0 var(--s1); }
+
+/* ---- Layout helpers ------------------------------------------------------ */
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s3); }
+.stack > * + * { margin-top: var(--s3); }
+.center { text-align: center; }
+.muted { color: var(--ink-soft); }
+.grid {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* ---- Top navigation ------------------------------------------------------ */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  background: var(--paper-2);
+  border-bottom: var(--border-w) solid var(--ink);
+  flex-wrap: wrap;
+}
+.nav__brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+}
+.nav__links { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
+.nav__links a {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding: 4px 2px;
+  border-bottom: 3px solid transparent;
+}
+.nav__links a:hover { color: var(--ink); text-decoration: none; border-bottom-color: var(--terracotta); }
+.nav__links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--terracotta); }
+
+/* ---- Card ---------------------------------------------------------------- */
+.card {
+  background: var(--card);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  padding: var(--s3);
+}
+.card--link { display: block; color: inherit; transition: transform 80ms steps(2), box-shadow 80ms steps(2); }
+.card--link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); text-decoration: none; }
+.card__tab {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 11px;
+  background: var(--cardboard);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 3px 8px;
+  margin-bottom: var(--s2);
+}
+
+/* ---- Buttons ------------------------------------------------------------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--mustard);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2);
+}
+.btn:hover { text-decoration: none; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--shadow); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+.btn--primary { background: var(--terracotta); color: var(--card); }
+.btn--ghost { background: var(--card); }
+.btn--lg { font-size: 16px; padding: 16px 28px; }
+
+/* ---- Section header ------------------------------------------------------ */
+.section { padding: var(--s5) 0; }
+.section__head { margin-bottom: var(--s4); }
+.section__kicker {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--terracotta);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: var(--s1);
+}
+
+/* ---- Tags / badges ------------------------------------------------------- */
+.tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  padding: 3px 7px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  margin: 2px;
+}
+.tag--good { background: var(--sage); color: var(--card); }
+.tag--info { background: var(--sky); color: var(--card); }
+.tag--warn { background: var(--mustard); }
+.tag--accent { background: var(--terracotta); color: var(--card); }
+
+/* ---- Hero band ----------------------------------------------------------- */
+.hero {
+  padding: var(--s6) 0;
+  text-align: center;
+}
+.hero p.lead { font-size: clamp(18px, 2.4vw, 22px); max-width: 38ch; margin: 0 auto var(--s4); color: var(--ink-soft); }
+
+/* ---- Footer -------------------------------------------------------------- */
+.footer {
+  border-top: var(--border-w) solid var(--ink);
+  background: var(--paper-2);
+  padding: var(--s4) 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ---- Pixel divider ------------------------------------------------------- */
+.divider {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 16px);
+  border: 0;
+  margin: var(--s4) 0;
+  opacity: 0.5;
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .nav { justify-content: center; }
+  .section { padding: var(--s4) 0; }
+}
+
+/* ---- Reduced motion ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ============================================================================
+   Dashboard widgets  —  shared by the public demo and the van admin view.
+   Render markup comes from js/ui/dashboard.js; these are the component styles.
+   ========================================================================== */
+.dash {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.widget { /* a .card variant for telemetry panels */ }
+.widget__title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin: 0 0 var(--s2);
+}
+.widget__big {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 44px);
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: var(--s1);
+  -webkit-font-smoothing: none;
+}
+.kv { display: flex; justify-content: space-between; gap: var(--s2); padding: 3px 0; font-size: 14px; }
+.kv > span:first-child { color: var(--ink-soft); }
+.stale-flag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--card);
+  background: var(--mustard);
+  border: 2px solid var(--ink);
+  padding: 2px 6px;
+  margin-top: var(--s1);
+}
+.empty { color: var(--ink-soft); font-style: italic; }
+
+/* Light rows — name + on/off toggle, no dimmer (U4, R12) */
+.light { padding: var(--s1) 0; border-top: 2px dotted var(--line); }
+.light:first-child { border-top: 0; }
+.light__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.light__name { font-family: var(--font-display); font-size: 12px; }
+.lights-master { display: flex; }
+.lights-master .btn { width: 100%; text-align: center; }
+
+/* Lights inert 24h schedule strip — reserves layout for the future scheduler
+   (U4, KTD-3). Visibly "coming soon"; carries no behaviour. */
+.lights-sched { margin-top: var(--s2); opacity: 0.65; }
+.sched__track { display: flex; height: 14px; border: 2px solid var(--line); background: var(--paper-2); }
+.sched__hour { flex: 1 1 auto; border-right: 1px solid var(--line); }
+.sched__hour:last-child { border-right: 0; }
+.sched__note { font-family: var(--font-display); font-size: 10px; color: var(--ink-soft); margin-top: 4px; }
+
+/* Voice controls — inert speak button, reply area, inert hero input (U5, KTD-3) */
+.voice { display: flex; flex-direction: column; gap: var(--s1); }
+.voice-speak { align-self: flex-start; }
+.voice-reply { font-size: 14px; color: var(--ink); min-height: 1.6em; }
+.voice-input {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+
+/* Camera / map frames */
+.frame { width: 100%; height: 220px; border: var(--border-w) solid var(--ink); display: block; }
+.placeholder {
+  width: 100%; height: 220px;
+  border: var(--border-w) dashed var(--line);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; color: var(--ink-soft);
+  background: var(--paper-2);
+  font-size: 14px;
+}
+
+/* Larger live camera view inside the drill-in (U5). */
+.frame--large { width: 100%; height: auto; max-height: 78vh; object-fit: contain; }
+
+/* Off-grid state (van asleep / source unreachable) */
+.offgrid { text-align: center; color: var(--ink-soft); padding: var(--s2) 0; }
+.offgrid__icon { font-family: var(--font-display); font-size: 13px; color: var(--mustard); display: block; margin-bottom: var(--s1); }
+
+/* Network tile: cycle-usage gauge + 80% warning (U7, R3/R4) */
+.gauge {
+  height: 12px;
+  margin: var(--s1) 0 2px;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+.gauge__fill { height: 100%; background: var(--sage); }
+.gauge--warn .gauge__fill { background: var(--terracotta); }
+.net--warn { color: var(--terracotta); }
+
+/* Network drill-in: controls + SMS inbox (U8, R7/R9/R10) */
+.net-controls .btn { margin-right: var(--s1); }
+.btn--warn { background: var(--terracotta); color: var(--card); }
+.net-controls__warn { color: var(--ink-soft); font-size: 13px; margin-top: var(--s1); }
+.sms { padding: var(--s1) 0; border-top: 2px dotted var(--line); }
+.sms:first-child { border-top: 0; }
+.sms__head { display: flex; justify-content: space-between; gap: var(--s2); font-size: 12px; color: var(--ink-soft); }
+.sms__sender { font-family: var(--font-display); }
+.sms__body { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+
+/* Live-sim banner for the public demo */
+.simbar {
+  background: var(--sage);
+  color: var(--card);
+  border-bottom: var(--border-w) solid var(--ink);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: var(--s1) var(--s2);
+}
+
+/* ---- Tile dashboard (Metro tiles on Gridstack) --------------------------- */
+/* Gridstack owns placement, drag, live-ghost reflow, and absolutely-positions
+   each `.grid-stack-item`; the column count and per-surface cellHeight are set
+   from JS (plan 2026-06-24-001 KTD5/KTD7). There is deliberately no CSS grid
+   here — the old `grid-auto-flow: dense` backfilled gaps independently of the
+   JS placement, which was the reflow-offset bug. Desktop fill (6 columns) and
+   kiosk/web (4 columns) come from the Gridstack `column` option, so a wide
+   viewport is used edge-to-edge instead of clustering tiles. */
+.tile-grid { width: 100%; }
+
+/* The tile fills its Gridstack item content box (Gridstack insets the content
+   to the item's computed cell rectangle). */
+.grid-stack-item-content { display: flex; }
+.tile {
+  width: 100%;
+  height: 100%;
+  background: var(--card);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  padding: var(--s2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer; /* any tile drills in on tap */
+}
+
+.tile__label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  margin-bottom: var(--s1);
+}
+.tile__body { flex: 1 1 auto; min-height: 0; }
+
+/* Numeric readouts in the pixel display font (KTD-2); labels/prose stay body
+   font. Chosen by markup convention (`.num`), not element type, so a value reads
+   as a designed readout wherever it appears. */
+.num { font-family: var(--font-display); letter-spacing: 0.5px; }
+
+/* Per-tier stat layout (KTD-1): the same stat set lays out in a row at `wide`
+   and a column at `tall`; only the modifier class differs. Hero reuses --row. */
+.tile__stats { display: flex; gap: var(--s2); min-height: 0; }
+.tile__stats--row { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
+.tile__stats--row .widget__big { flex: 0 0 auto; }
+.tile__stats--row .kv { flex: 1 1 38%; }
+.tile__stats--col { flex-direction: column; }
+
+/* Network %-allowance fill bar — the hero centerpiece that replaces the chart
+   (U6, KTD-5). Track + width-driven fill + percentage label; warning colour
+   reuses the 80% threshold styling. */
+.fillbar { margin-top: var(--s2); width: 100%; }
+.fillbar__track { height: 20px; border: 2px solid var(--ink); background: var(--paper-2); overflow: hidden; }
+.fillbar__fill { height: 100%; background: var(--sage); transition: width 120ms steps(4); }
+.fillbar--warn .fillbar__fill { background: var(--terracotta); }
+.fillbar__label { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+
+/* Location map: the tile body is flex:1 with min-height:0, so the Leaflet mount
+   needs an explicit non-zero height or it lays out at 0px and shows nothing
+   (F4.1). mountMap calls invalidateSize once this box has real dimensions. */
+.tile__map { width: 100%; height: 100%; min-height: 140px; }
+
+/* Hero stat tiles graph a selected series in this mount. Give it a legible
+   minimum height so a 2x2 hero chart reads clearly on desktop rather than as a
+   squeezed strip (R8/AE4). Only applies when a chart is present, so an unselected
+   hero never reserves empty space (keeps the F6.3 "" empty-mount contract). */
+.tile__chart { margin-top: var(--s2); }
+.tile__chart .chart { width: 100%; height: auto; min-height: 180px; }
+
+/* Edit mode: tiles become draggable, drill-in is suspended */
+.tile-grid.is-editing .tile {
+  cursor: move;
+  outline: 2px dashed var(--terracotta);
+  outline-offset: -4px;
+}
+
+/* Drill-in overlay */
+.drilldown {
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  background-image: var(--paper-texture);
+  /* Above Leaflet's panes/controls (which top out ~1000) so an open drill-in is
+     never painted over by a live map underneath it (F4.2/KTD6). */
+  z-index: 1100;
+  overflow: auto;
+  padding: var(--s3);
+}
+.drilldown__close { float: right; }
+.drilldown__recenter { float: right; margin-right: var(--s1); }
+
+/* Fullscreen location drill-in map (U7, R22). Tall fixed mount so Leaflet has a
+   real box to measure (invalidateSize runs once it does). */
+.map-drilldown {
+  width: 100%;
+  height: 78vh;
+  border: var(--border-w) solid var(--ink);
+  background: var(--paper-2);
+}
+.range-switch { display: flex; gap: var(--s1); margin: var(--s2) 0; }
+.range-switch button[aria-pressed="true"] { background: var(--mustard); }
+.series-toggle { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+
+/* Hand-rolled SVG charts */
+.chart { width: 100%; height: auto; display: block; border: var(--border-w) solid var(--ink); background: var(--card); }
+.chart__line { fill: none; stroke: var(--terracotta); stroke-width: 2; }
+.chart__line--2 { stroke: var(--sage); }
+.chart__line--3 { stroke: var(--mustard); }
+/* A sample stranded between two powered-off gaps, drawn as a dot in its series
+   colour (a polyline needs two points to show). */
+.chart__dot { fill: var(--terracotta); stroke: none; }
+.chart__dot.chart__line--2 { fill: var(--sage); }
+.chart__dot.chart__line--3 { fill: var(--mustard); }
+.chart__empty { text-align: center; color: var(--ink-soft); padding: var(--s4) 0; }
+.chart__minmax { font-size: 13px; color: var(--ink-soft); }
+/* Axes + legend (U2): labelled value/time axes and a multi-series legend. */
+.chart__axis { stroke: var(--ink); stroke-width: 1; }
+.chart__tick { font-size: 9px; fill: var(--ink-soft); }
+.chart-wrap { display: block; }
+.chart__legend {
+  display: flex; flex-wrap: wrap; gap: var(--s2);
+  list-style: none; padding: 0; margin: var(--s1) 0 0;
+  font-size: 12px; color: var(--ink-soft);
+}
+.chart__legend-item { display: inline-flex; align-items: center; gap: 4px; }
+.chart__legend-swatch { width: 14px; height: 3px; display: inline-block; background: var(--terracotta); }
+.chart__legend-swatch.chart__line--2 { background: var(--sage); }
+.chart__legend-swatch.chart__line--3 { background: var(--mustard); }

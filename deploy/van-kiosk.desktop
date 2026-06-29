@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Smart Van Kiosk
+Comment=Fullscreen dashboard on the Waveshare screen (U8h boot autostart)
+Exec=/home/bill/smart-van/deploy/kiosk.sh
+# Give gdm a moment to finish setting up the X session before we grab the screen.
+X-GNOME-Autostart-Delay=4
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
+Terminal=false

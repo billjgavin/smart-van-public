@@ -1,0 +1,21 @@
+# Cloudflare Tunnel config for the public van dashboard.
+#
+# Copy to config.yml on the Orin and fill in the tunnel UUID. config.yml and the
+# credentials JSON are gitignored (the UUID + credentials are per-tunnel secrets).
+#
+# This exposes vanweb (localhost:8000) at https://van.billgavin.com over an
+# outbound-only tunnel (works behind the RUT955's CGNAT 4G, same as Tailscale).
+# Public reachability is gated by Cloudflare Access in front — see deploy/README.md.
+# Tailscale stays for SSH/admin (ADR-012); this tunnel is only the dashboard
+# surface (ADR-027).
+
+# `cloudflared tunnel create van` prints the UUID and writes the credentials file.
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /home/bill/.cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  # The real dashboard, served by vanweb with real Victron/MQTT/GPS data.
+  - hostname: van.billgavin.com
+    service: http://localhost:8000
+  # Everything else gets a 404 rather than reaching the van.
+  - service: http_status:404

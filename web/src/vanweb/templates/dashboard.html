@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>smart van</title>
+<!-- Paper-Pixels design system, vendored locally and served from /static (offline-safe) -->
+<link rel="stylesheet" href="/static/css/design-system.css">
+<!-- Leaflet for the live location map, vendored locally (no CDN). -->
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<!-- Gridstack: the tile grid/drag/resize engine, vendored locally (no CDN). -->
+<link rel="stylesheet" href="/static/vendor/gridstack/gridstack.min.css">
+<style>
+  /* van-specific layout on top of the shared design system */
+  .van-dash { padding: var(--s3); }
+  /* kiosk: bigger readouts + touch targets on the Waveshare screen */
+  body.kiosk { font-size: 19px; }
+  body.kiosk .widget__big { font-size: 56px; }
+  body.kiosk .btn { padding: 16px 24px; font-size: 16px; }
+  body.kiosk .light input[type=range] { height: 44px; }
+</style>
+</head>
+<body class="{{ 'kiosk' if kiosk else '' }}">
+<nav class="nav">
+  <span class="nav__brand">smart van</span>
+  <button class="btn" data-action="edit-toggle">edit</button>
+  {% if kiosk %}<button class="btn" data-action="screen-off">screen off</button>{% endif %}
+</nav>
+<main class="van-dash">
+  <!-- Tiles are rendered here by the shared mountTileDashboard (vendored).
+       NOTE: no `.dash` class here — that is the legacy widget grid and would trap
+       the Gridstack tile grid in one ~260px column (the "tiles cluster in a
+       fraction of the screen" desktop bug). Gridstack owns the full width. -->
+  <div id="tile-grid" class="tile-grid"></div>
+</main>
+
+<!-- Drill-in detail view mounts here on tile tap. -->
+<div id="drilldown-root"></div>
+
+<!-- Leaflet (classic script) sets window.L before the module mounts the map. -->
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<!-- Gridstack (classic script) sets window.GridStack before the module mounts. -->
+<script src="/static/vendor/gridstack/gridstack-all.js"></script>
+<script type="module">
+// Shared tile dashboard, vendored from billgavin-site. Same render code as the
+// public demo; here it is bound to ApiSource (the real /api/* endpoints). The
+// camera is served same-origin via the app's reverse-proxy (no Orin host), and
+// the location map uses the vendored Leaflet above.
+import { mountTileDashboard } from "/static/ui/dashboard.js";
+import { ApiSource } from "/static/ui/sources.js";
+import { pickSurface } from "/static/ui/layout.js";
+
+const source = new ApiSource();
+const kiosk = {{ kiosk | tojson }};
+
+let handle = null;
+async function mount() {
+  if (handle) handle.stop();
+  // The kiosk is fixed; the web route picks web vs desktop by viewport width.
+  const surface = kiosk ? "kiosk" : pickSurface(window.innerWidth);
+  handle = await mountTileDashboard({ source, surface, interval: 5000 });
+}
+mount();
+
+// Edit toggle: gate resize/drag behind an explicit mode.
+const editBtn = document.querySelector('[data-action="edit-toggle"]');
+if (editBtn) editBtn.addEventListener("click", () => { if (handle) handle.toggleEdit(); });
+
+// Re-mount when the web/desktop breakpoint is crossed (web route only) so the
+// right surface's saved-or-default layout loads.
+if (!kiosk && window.matchMedia) {
+  const mq = window.matchMedia("(min-width: 720px)");
+  const onChange = () => mount();
+  if (mq.addEventListener) mq.addEventListener("change", onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+}
+
+{% if kiosk %}
+// Screen-off: server-side `xset dpms force off`; a screen tap wakes it (DPMS).
+const off = document.querySelector('[data-action="screen-off"]');
+if (off) off.addEventListener("click", () => source.sleepScreen());
+{% endif %}
+</script>
+</body>
+</html>
